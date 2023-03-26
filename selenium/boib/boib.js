@@ -3,7 +3,7 @@ const chrome = require('selenium-webdriver/chrome');
 
 async function example() {
 
-  let driver = await new Builder().forBrowser('chrome').setChromeOptions(options).build();
+  let driver = await new Builder().forBrowser('chrome').build();
 
     for (let i = 800437; i < 1132182; i++) {
 
