@@ -4,6 +4,10 @@
   "description": "",
   "dependencies": {
     "fast-csv": "^4.3.6",
+    "json2csv": "^6.0.0-alpha.2",
+    "puppeteer": "^23.2.2",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
     "selenium-webdriver": "^4.5.0"
   }
 }

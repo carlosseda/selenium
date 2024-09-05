@@ -7,8 +7,9 @@ const location = require('../utils/location');
 async function example() {
 
     const chromeOptios = new chrome.Options();
-    
-	chromeOptios.setUserPreferences({
+    chromeOptios.addArguments("--disable-search-engine-choice-screen");
+  
+	  chromeOptios.setUserPreferences({
 			profile:{
 				default_content_settings:{
 				images: 2
@@ -20,14 +21,14 @@ async function example() {
   	)
 
     const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptios).build();
-	const csvStream = fastcsv.format({ headers: true });
-	const csv = fs.createWriteStream('fotocasa.csv', { flag: 'a' });
-	csvStream.pipe(csv).on('end', () => process.exit());
+    const csvStream = fastcsv.format({ headers: true });
+    const csv = fs.createWriteStream('fotocasa.csv', { flag: 'a' });
+    csvStream.pipe(csv).on('end', () => process.exit());
 
     let today = new Date();
     let date = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
 
-	await driver.get('https://www.fotocasa.es/es/alquiler/viviendas/illes-balears-provincia/mallorca/l');
+	  await driver.get('https://www.fotocasa.es/es/alquiler/viviendas/illes-balears-provincia/mallorca/l');
 
     await driver.wait(until.elementLocated(By.xpath("//div[contains(@class,'sui-TcfFirstLayer-buttons')]/button[@data-testid='TcfAccept']")), 10000).click();
 

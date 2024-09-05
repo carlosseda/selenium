@@ -6,6 +6,7 @@ const fastcsv = require('fast-csv');
 async function example() {
 
 	const chromeOptios = new chrome.Options();
+  chromeOptios.addArguments("--disable-search-engine-choice-screen");
 
 	chromeOptios.setUserPreferences({
 			profile:{
@@ -16,15 +17,15 @@ async function example() {
 				images: 2
 			}
 		}}
-  	)
+  )
 
-    const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptios).build();
+  const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptios).build();
 	const csvStream = fastcsv.format({ headers: true });
 	const csv = fs.createWriteStream('eroski.csv', { flag: 'a' });
 	csvStream.pipe(csv).on('end', () => process.exit());
 
-    let today = new Date();
-    let date = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
+  let today = new Date();
+  let date = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
 
 	await driver.get('https://supermercado.eroski.es/es/login/delivery/?zipCode=07014');
 	await driver.sleep(2000);

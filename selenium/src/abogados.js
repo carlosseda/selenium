@@ -1,9 +1,13 @@
 const { Builder, By } = require('selenium-webdriver');
+const chrome = require('selenium-webdriver/chrome');
 const fs = require('fs');
 
 async function example() {
 
-  let driver = await new Builder().forBrowser('chrome').build();
+  const chromeOptios = new chrome.Options();
+  chromeOptios.addArguments("--disable-search-engine-choice-screen");
+
+  let driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptios).build();
 
   await driver.get('https://www.icaib.org/guia-judicial-web');
   await driver.findElement(By.id('cookie_action_close_header')).click();

@@ -1,12 +1,16 @@
 const { Builder, By, until } = require('selenium-webdriver');
+const chrome = require('selenium-webdriver/chrome');
 const fs = require('fs');
 
 async function example() {
 
-    const driver = await new Builder().forBrowser('chrome').build();
+  const chromeOptios = new chrome.Options();
+  chromeOptios.addArguments("--disable-search-engine-choice-screen");
+  
+  const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptios).build();
 
-    let today = new Date();
-    let date = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
+  let today = new Date();
+  let date = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
 
 	await driver.get('https://glovoapp.com/es/es/palma/restaurantes_1');
 
