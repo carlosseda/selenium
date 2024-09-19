@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "selenium-stealth": "^1.0.1"
+  }
+}

@@ -1,12 +1,11 @@
 const { Builder, By, until } = require('selenium-webdriver')
 const chrome = require('selenium-webdriver/chrome')
 const fs = require('fs')
-const { del } = require('selenium-webdriver/http')
 
 async function example() {
   const chromeOptions = new chrome.Options()
 
-  chromeOptions.addArguments('user-agent=Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36')
+  chromeOptions.addArguments('user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36');
   chromeOptions.addArguments("--disable-search-engine-choice-screen")
 
   const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptions).build()
@@ -50,6 +49,7 @@ async function example() {
 
   for (let offerUrl of offersUrl) {
 
+    await randomDelay(2000, 5000);
     await driver.get(offerUrl)
 
     let companyName = await driver.findElement(By.xpath("//h1[@id='prefijoPuesto']/following-sibling::a")).getText()
@@ -177,6 +177,15 @@ async function autoScroll(driver) {
       }, 100)
     })
   `)
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function randomDelay(min, max) {
+  const delay = Math.floor(Math.random() * (max - min + 1)) + min;
+  await sleep(delay);
 }
 
 example()
