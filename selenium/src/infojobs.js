@@ -150,17 +150,6 @@ async function example() {
   fs.writeFileSync('infojobs.json', JSON.stringify(offers, null, 2))
 }
 
-function toCamelCase(str) {
-  str = str.toLowerCase()
-
-  str = str.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-
-  return str.replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, function(match, index) {
-      if (+match === 0) return "" 
-      return index === 0 ? match.toLowerCase() : match.toUpperCase()
-  })
-}
-
 async function autoScroll(driver) {
   await driver.executeScript(`
     return new Promise((resolve, reject) => {

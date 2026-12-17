@@ -1,115 +1,99 @@
 const { Builder, By } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const fs = require('fs');
+const { URL } = require('url');
 
 async function example() {
 
-  const chromeOptios = new chrome.Options();
-  chromeOptios.addArguments("--disable-search-engine-choice-screen");
+  const chromeOptions = new chrome.Options();
+  chromeOptions.addArguments("--disable-search-engine-choice-screen");
 
-  let driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptios).build();
+  let driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptions).build();
+  const users = []
 
-  await driver.get('https://www.icaib.org/guia-judicial-web');
-  await driver.findElement(By.id('cookie_action_close_header')).click();
+  for (let i = 10; i < 7411; i++) {
 
-    for (let i = 59; i < 60; i++) {
+    await driver.get(`https://www.icaib.org/guia-judicial-web/?ncolegiado=${i}&nombre=&apellido1=&apellido2=`);
+    
+    const user = {};
 
-        await driver.get('https://www.icaib.org/guia-judicial-web/?ncolegiado='+i);
+    try {
 
-        let username = "";
-        let surname = "";
-        let identifyNumber = "";
-        let onService = "";
-        let startingServiceDate = "";
+      user.name = await driver.findElement(By.xpath("//tbody/tr[1]/td[1]")).getText();
+      user.surname = await driver.findElement(By.xpath("//tbody/tr[1]/td[2]")).getText();
+      user.identifyNumber = await driver.findElement(By.xpath("//tbody/tr[1]/td[3]")).getText();
+      user.onService = await driver.findElement(By.xpath("//tbody/tr[1]/td[4]")).getText();
+      user.startingServiceDate = await driver.findElement(By.xpath("//tbody/tr[1]/td[5]")).getText();
 
-        try {
+      if(user.onService == "Ejerciente"){
+        user.onService = 1;
+      }else{
+        user.onService = 0;
+      }
 
-            username = await driver.findElement(By.xpath("//tbody/tr[1]/td[1]")).getText();
-            surname = await driver.findElement(By.xpath("//tbody/tr[1]/td[2]")).getText();
-            identifyNumber = await driver.findElement(By.xpath("//tbody/tr[1]/td[3]")).getText();
-            onService = await driver.findElement(By.xpath("//tbody/tr[1]/td[4]")).getText();
-            startingServiceDate = await driver.findElement(By.xpath("//tbody/tr[1]/td[5]")).getText();
-
-            if(onService == "Ejerciente"){
-                onService = 1;
-            }else{
-                onService = 0;
-            }
-
-        } catch (error) {
-            continue;
-        }
-
-        try {
-
-            await driver.findElement(By.xpath("//button[@type='submit']")).click();
-
-            let data = await driver.findElement(By.xpath("//tbody/tr[1]/td[1]")).getText();
-            let email = "";
-            let telephone = "";
-            let mobile = "";
-            let address = "";
-            let postalCode = "";
-            let location = "";
-
-            try{
-                email = await driver.findElement(By.xpath("//a[contains(@href,'mailto')]")).getText();
-            }catch{
-                email = "";
-            }
-
-            if(data.indexOf("Teléfono: ") != -1){
-                telephone = data.substring(
-                data.indexOf("Teléfono: ") + 10,
-                data.lastIndexOf("Teléfono: ") + 19
-                ).replace(/(\r\n|\n|\r)/gm, "");
-            }
-
-            if(data.indexOf("Móvil: ") != -1){
-                mobile = data.substring(
-                data.indexOf("Móvil: ") + 7,
-                data.lastIndexOf("Móvil: ") + 16
-                ).replace(/(\r\n|\n|\r)/gm, "");
-            }
-
-            if(data.indexOf("Población: ") != -1){
-
-                let locationPostalCode = data.substring(
-                data.indexOf("Población: ") + 11,
-                data.lastIndexOf("Provincia:")
-                );
-
-                postalCode = locationPostalCode.split(" ")[0];
-                location = locationPostalCode.split(" ")[1].replace(/(\r\n|\n|\r)/gm, "");
-            }
-
-            if(data.indexOf("Dirección: ") != -1){
-
-                address = data.substring(
-                data.indexOf("Dirección: ") + 11,
-                data.lastIndexOf("Población:")
-                ).replaceAll(',','.').replace(/(\r\n|\n|\r)/gm, "");
-            }
-
-            let extractData = ","+ username +","+surname+","+identifyNumber+","+onService+","+startingServiceDate+","+email+","+telephone+","+mobile+","+postalCode+","+location+",Illes Balears,"+address+",1\n"
-
-            fs.appendFile('newsletter.csv', extractData, function (err) {
-                if (err) throw err;
-            });
-
-        } catch (error) {
-
-            console.log("hola");
-
-            let extractData = ","+ username +","+surname+","+identifyNumber+","+onService+","+startingServiceDate+",,,,,,Illes Balears,,1\n"
-
-            fs.appendFile('newsletter.csv', extractData, function (err) {
-                if (err) throw err;
-            });
-           
-            continue;
-        }
+    } catch (error) {
+      continue;
     }
+
+    try {
+
+      await driver.findElement(By.xpath("//button[@type='submit']")).click();
+      await driver.sleep(500);
+
+      const currentUrl = await driver.getCurrentUrl();
+      const parsedUrl = new URL(currentUrl);
+      user.colegiado = parsedUrl.searchParams.get('colegiado');
+
+      try{
+          user.email = await driver.findElement(By.xpath("//a[contains(@href,'mailto')]")).getText();
+      }catch(error){
+          user.email = "";
+      }
+
+      let data = await driver.findElement(By.xpath("//tbody/tr[1]/td[1]")).getText();
+
+      if(data.indexOf("Teléfono: ") != -1){
+        user.telephone = data.substring(
+        data.indexOf("Teléfono: ") + 10,
+        data.lastIndexOf("Teléfono: ") + 19
+        ).replace(/(\r\n|\n|\r)/gm, "");
+      }
+
+      if(data.indexOf("Móvil: ") != -1){
+        user.mobile = data.substring(
+        data.indexOf("Móvil: ") + 7,
+        data.lastIndexOf("Móvil: ") + 16
+        ).replace(/(\r\n|\n|\r)/gm, "");
+      }
+
+      if(data.indexOf("Población: ") != -1){
+        let locationPostalCode = data.substring(
+        data.indexOf("Población: ") + 11,
+        data.lastIndexOf("Provincia:")
+        );
+
+        user.postalCode = locationPostalCode.split(" ")[0];
+        user.location = locationPostalCode.split(" ").slice(1).join(" ").replace(/(\r\n|\n|\r)/gm, "");
+      }
+
+      if(data.indexOf("Dirección: ") != -1){
+        user.address = data.substring(
+        data.indexOf("Dirección: ") + 11,
+        data.lastIndexOf("Población:")
+        ).replaceAll(',','.').replace(/(\r\n|\n|\r)/gm, "");
+      }
+
+      users.push(user);
+
+    } catch (error) {
+
+      users.push(user);
+      continue;
+    }
+  }
+
+  fs.writeFileSync('abogados.json', JSON.stringify(users, null, 2));
+  await driver.quit();
 }
 
 example();

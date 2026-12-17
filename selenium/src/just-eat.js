@@ -9,7 +9,7 @@ async function example() {
     let date = today.getFullYear() + '-' + (today.getMonth()+1) + '-' + today.getDate();
 
 	await driver.get('https://www.just-eat.es');
-	await driver.wait(until.elementLocated(By.xpath("//button[@data-test-id='accept-all-cookies-button']")), 10000).click();
+	// await driver.wait(until.elementLocated(By.xpath("//button[@data-test-id='accept-all-cookies-button']")), 10000).click();
 
 	let postal_codes = ['07001','07002','07003','07004','07005','07006','07007','07008','07009','07010','07011','07012','07013','07014','07015'];
 

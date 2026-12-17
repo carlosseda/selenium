@@ -20,9 +20,11 @@ async function example() {
 
   const driver = await new Builder().forBrowser('chrome').setChromeOptions(chromeOptions).build();
 
+
   try {
     // URL proporcionada
-    let url = `https://es.wallapop.com/app/search?object_type_ids=10125&category_ids=12467&filters_source=quick_filters&latitude=39.57825&longitude=2.63204&distance=100000`;
+    // let url = `https://es.wallapop.com/app/search?object_type_ids=10125&category_ids=12467&filters_source=quick_filters&latitude=39.57825&longitude=2.63204&distance=100000`;
+    let url = `https://es.wallapop.com/search?max_sale_price=1500&keywords=RTX+3080&order_by=most_relevance&category_id=24200&is_shippable=true&source=side_bar_filters`
     await driver.get(url);
 
     await driver.executeScript("document.body.style.zoom='25%'");
@@ -48,11 +50,22 @@ async function example() {
     let adData = [];
     let adUrls = [];
 
+    await driver.sleep(2000);
+
     // Intentar hacer clic en el botón "Ver más productos"
     try {
-      await driver.executeScript("arguments[0].scrollIntoView(true);", await driver.wait(until.elementLocated(By.css('#btn-load-more.hydrated')), 10000));
-      const loadMoreButton = await driver.findElement(By.css('#btn-load-more.hydrated'));
-      await loadMoreButton.click();
+      await driver.executeScript("window.scrollTo(0, document.body.scrollHeight);");      
+      await driver.sleep(3000);
+      const loadMoreButton = await driver.findElement(By.css('walla-button.hydrated'));
+
+      await driver.sleep(20000);
+
+      await driver.actions({ bridge: true })
+      .move({ origin: loadMoreButton })
+      .pause(2000)
+      .click()
+      .perform();
+
       console.log('Clic en "Ver más productos"');
       await driver.sleep(3000); // Esperar a que se carguen más anuncios
     } catch (err) {
@@ -62,10 +75,10 @@ async function example() {
     // Scroll infinito para cargar más anuncios hasta obtener al menos 100
     while (adData.length < 100) {
       // Esperar hasta que los elementos de los anuncios estén cargados
-      await driver.wait(until.elementsLocated(By.css('.ItemCardList__item')), 10000);
+      await driver.wait(until.elementsLocated(By.css('.item-card_ItemCard--vertical__CNrfk')), 10000);
 
       // Obtener todos los elementos de anuncios visibles
-      let adElements = await driver.findElements(By.css('.ItemCardList__item'));
+      let adElements = await driver.findElements(By.css('.item-card_ItemCard--vertical__CNrfk'));
 
       // Recorrer todos los anuncios visibles en la página
       for (let adElement of adElements) {
